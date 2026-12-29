@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dfe8fb">
+<title>Family Vault</title>
+<style>
+/* ===== 1. TEMA CLAY ===== */
+:root{--teks:#1f2a52;--redup:#55628a;--biru:#1f6fb8;--mint:#9ff0d2;--latar:#dfe8fb;--tanah:#e9f0ff;
+--timbul:8px 10px 20px rgba(84,104,160,.32),-6px -6px 14px rgba(255,255,255,.9),inset 3px 3px 7px rgba(255,255,255,.95),inset -5px -5px 10px rgba(112,134,196,.28);
+--cekung:inset 5px 5px 10px rgba(96,118,180,.34),inset -5px -5px 10px rgba(255,255,255,.95)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:ui-rounded,Nunito,system-ui,Roboto,sans-serif;color:var(--teks);min-height:100vh;line-height:1.45;background:var(--latar)}
+main{max-width:520px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 120px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--biru);outline-offset:2px}
+/* ===== 2. KOMPONEN ===== */
+.kaca{background:var(--tanah);border-radius:26px;box-shadow:var(--timbul)}
+button.kaca:active,.utama:active,.kedua:active,.chip:active,.bintang:active{box-shadow:var(--cekung);transform:scale(.98)}
+.baris{display:flex;align-items:center;gap:12px}
+.isi{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+small{display:block;color:var(--redup);font-size:.8rem}
+h1{font-size:1.5rem;font-weight:800}h2{font-size:1.1rem;font-weight:800;margin:26px 0 12px}
+svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ikon{width:48px;height:48px;border-radius:17px;display:grid;place-items:center;background:#d3e4ff;color:var(--biru);box-shadow:var(--cekung);flex:none}
+.avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--mint);font-weight:800;box-shadow:var(--timbul);flex:none}
+.kartu{width:100%;padding:14px;margin-bottom:14px}
+.utama,.kedua{width:100%;border-radius:20px;padding:14px 16px;font-weight:800;box-shadow:var(--timbul)}
+.utama{background:#9fd4ff}
+.kedua{background:var(--tanah);margin-top:14px}
+input,select{width:100%;padding:14px 16px;border:0;border-radius:18px;background:var(--tanah);box-shadow:var(--cekung)}
+input::placeholder{color:var(--redup)}
+.ringkas{padding:20px;margin:18px 0}
+.ringkas b{font-size:2.4rem;line-height:1;padding:14px 18px;border-radius:22px;background:var(--mint);box-shadow:var(--cekung)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kat{padding:14px;text-align:left;display:flex;flex-direction:column;gap:10px;font-size:.9rem;font-weight:700}
+.chips{display:flex;gap:12px;overflow-x:auto;padding:12px 6px 18px}
+.chip{white-space:nowrap;border-radius:99px;padding:9px 16px;font-size:.85rem;font-weight:700;background:var(--tanah);box-shadow:3px 4px 9px rgba(84,104,160,.3),inset 2px 2px 4px #fff}
+.chip.on{background:var(--mint);box-shadow:var(--cekung)}
+.bintang{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;color:var(--redup);box-shadow:var(--timbul)}
+.bintang.on{color:#a86400;background:#ffe7a8;box-shadow:var(--cekung)}.bintang.on svg{fill:currentColor}
+.kosong{text-align:center;padding:28px 16px;color:var(--redup)}
+.kosong h2{color:var(--teks)}
+.masuk{animation:masuk .3s ease}
+@keyframes masuk{from{opacity:0;transform:translateY(10px)}}
+.tanpa-animasi *{animation:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* ===== 3. NAVIGASI & MODAL ===== */
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 20px);max-width:500px;display:flex;gap:4px;padding:8px}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;font-weight:700;padding:8px 0;border-radius:18px;color:var(--redup)}
+nav button.on{color:var(--teks);background:var(--mint);box-shadow:var(--cekung)}
+#modal{position:fixed;inset:0;background:rgba(31,42,82,.45);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+#modal[hidden]{display:none}
+#modal form{width:100%;max-width:520px;max-height:90vh;overflow:auto;padding:22px;background:var(--tanah);border-radius:34px 34px 0 0;box-shadow:inset 4px 4px 10px #fff;animation:masuk .25s ease}
+label{display:block;margin:14px 0 6px;font-size:.85rem;font-weight:700}
+#toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:var(--mint);font-weight:700;padding:11px 18px;border-radius:18px;box-shadow:var(--timbul);font-size:.85rem;width:max-content;max-width:90%;z-index:9}
+#toast:empty{display:none}
+</style>
+</head>
+<body>
+<main id="layar"></main>
+<nav class="kaca" id="nav"></nav>
+
+<div id="modal" hidden>
+  <form id="form">
+    <h2 style="margin-top:0">Tambah dokumen contoh</h2>
+    <small>Ini simulasi. Tidak ada file yang diunggah, dan data hilang saat halaman ditutup. Jangan isi data asli.</small>
+    <label for="fNama">Nama dokumen</label>
+    <input id="fNama" maxlength="50" required autocomplete="off" placeholder="Contoh: Ijazah Contoh SMA">
+    <label for="fKat">Kategori</label><select id="fKat"></select>
+    <label for="fPemilik">Pemilik</label><select id="fPemilik"></select>
+    <button class="utama" style="margin-top:18px">Simpan contoh</button>
+    <button type="button" class="kedua" data-aksi="tutup">Batal</button>
+  </form>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+/* ===== 4. DATA CONTOH (fiktif, hanya di memori) ===== */
+const APP_VERSION = "FamilyVault v1.1.0-tahap1";
+
+const IKON = {
+  rumah:'<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>',
+  dok:'<path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5"/>',
+  orang:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-8 12-8 12 0M16 5a3 3 0 010 6M18 14c2 1 3 3 3 6"/>',
+  bintang:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1-4.5-4.3 6.1-.8z"/>',
+  atur:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  ktp:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M6 16c1-3 4-3 5 0M14 10h4M14 14h4"/>',
+  akta:'<path d="M12 21s-8-5-8-11a4 4 0 018-2 4 4 0 018 2c0 6-8 11-8 11z"/>',
+  ijazah:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/>',
+  sertif:'<circle cx="12" cy="9" r="6"/><path d="M9 14l-2 7 5-3 5 3-2-7"/>',
+  mobil:'<path d="M4 17v-5l2-5h12l2 5v5zM4 12h16M7 17v2M17 17v2"/>',
+  sehat:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+  uang:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M15 15h3"/>',
+  kunci:'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3M12 14v3"/>'
+};
+const svg = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
+
+const KATEGORI = [["KTP","ktp"],["Kartu Keluarga","orang"],["Akta Kelahiran","akta"],["Ijazah","ijazah"],["Sertifikat","sertif"],
+["Dokumen Kendaraan","mobil"],["Dokumen Kesehatan","sehat"],["Dokumen Keuangan","uang"],["Dokumen Rumah","rumah"],["Dokumen Lainnya","dok"]];
+
+const KELUARGA = [
+  {nama:"Ayah Contoh", peran:"Ayah"},
+  {nama:"Ibu Contoh", peran:"Ibu"},
+  {nama:"Kakak Contoh", peran:"Anak pertama"},
+  {nama:"Adik Contoh", peran:"Anak kedua"}
+];
+
+// [nama, nomor kategori, nomor pemilik, tanggal, favorit]
+const contohAwal = () => [
+  ["KTP Contoh Ayah",0,0,"2026-12-20",true],
+  ["Kartu Keluarga Contoh",1,0,"2026-12-18",true],
+  ["Akta Kelahiran Contoh",2,3,"2026-12-12",false],
+  ["Ijazah Contoh SMA",3,1,"2026-11-30",false],
+  ["Sertifikat Lomba Contoh",4,2,"2026-11-21",false],
+  ["STNK Contoh",5,0,"2026-11-08",false],
+  ["Kartu Imunisasi Contoh",6,3,"2026-10-25",true],
+  ["Buku Tabungan Contoh",7,1,"2026-10-02",false],
+  ["Bukti PBB Contoh",8,0,"2026-09-15",false],
+  ["Garansi Elektronik Contoh",9,1,"2026-09-01",false]
+].map((d,i)=>({id:i+1,nama:d[0],kat:d[1],pemilik:d[2],tgl:d[3],fav:d[4]}));
+
+let dokumen = contohAwal();
+const state = {cari:"", filter:-1, animasi:true};
+
+/* ===== 5. BANTUAN ===== */
+const $ = id => document.getElementById(id);
+const aman = t => String(t).replace(/[&<>"']/g, c => "&#"+c.charCodeAt(0)+";");
+const tanggal = t => new Date(t+"T00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"});
+const inisial = n => n.split(" ").map(k=>k[0]).join("").slice(0,2);
+const terbaru = list => [...list].sort((a,b)=>b.tgl.localeCompare(a.tgl) || b.id-a.id);
+let timerToast;
+function toast(t){$("toast").textContent=t; clearTimeout(timerToast); timerToast=setTimeout(()=>$("toast").textContent="",2500)}
+
+/* ===== 6. POTONGAN TAMPILAN ===== */
+const kartuDok = d => `<div class="kaca kartu baris">
+  <button class="baris isi" data-ke="detail/${d.id}">
+    <span class="ikon">${svg(KATEGORI[d.kat][1])}</span>
+    <span class="isi">${aman(d.nama)}<small>${KATEGORI[d.kat][0]}, ${tanggal(d.tgl)}</small></span>
+  </button>
+  <button class="bintang ${d.fav?"on":""}" data-fav="${d.id}" aria-label="Favorit" aria-pressed="${d.fav}">${svg("bintang")}</button>
+</div>`;
+const daftar = (list, pesan="Belum ada dokumen.") => list.length ? list.map(kartuDok).join("") : `<div class="kaca kosong">${pesan}</div>`;
+const judul = (j,s) => `<h1>${j}</h1><small>${s}</small>`;
+const kembali = k => `<button class="chip" data-ke="${k}" style="margin-bottom:14px">Kembali</button>`;
+const kotakCari = () => `<input id="cari" type="search" placeholder="Cari nama, kategori, atau pemilik" aria-label="Cari dokumen" value="${aman(state.cari)}">`;
+function hasilCari(){
+  const q = state.cari.trim().toLowerCase();
+  return terbaru(dokumen.filter(d =>
+    (state.filter<0 || d.kat===state.filter) &&
+    `${d.nama} ${KATEGORI[d.kat][0]} ${KELUARGA[d.pemilik].nama}`.toLowerCase().includes(q)));
+}
+const isiHasil = () => daftar(hasilCari(), "Tidak ada dokumen yang cocok. Coba kata lain atau pilih Semua.");
+
+/* ===== 7. HALAMAN ===== */
+const HALAMAN = {
+  beranda(){
+    const jam = new Date().getHours();
+    const sapa = jam<11?"Selamat pagi":jam<15?"Selamat siang":jam<18?"Selamat sore":"Selamat malam";
+    return `<div class="baris"><span class="ikon">${svg("kunci")}</span>
+      <div class="isi"><h1>Family Vault</h1><small>${sapa}, Keluarga Contoh</small></div>
+      <button class="avatar" data-ke="keluarga" aria-label="Lihat keluarga">KC</button></div>
+    <div class="kaca ringkas"><div class="baris"><b>${dokumen.length}</b>
+      <div class="isi">dokumen contoh<small>${new Set(dokumen.map(d=>d.kat)).size} kategori terisi, ${dokumen.filter(d=>d.fav).length} favorit</small></div></div>
+      <button class="utama" data-aksi="tambah" style="margin-top:14px">Tambah dokumen</button></div>
+    ${kotakCari()}
+    <h2>Kategori</h2><div class="grid">${KATEGORI.map((k,i)=>`<button class="kaca kat" data-kat="${i}">
+      <span class="ikon">${svg(k[1])}</span><span>${k[0]}<small>${dokumen.filter(d=>d.kat===i).length} dokumen</small></span></button>`).join("")}</div>
+    <h2>Dokumen terbaru</h2>${daftar(terbaru(dokumen).slice(0,3))}
+    <h2>Dokumen favorit</h2>${daftar(dokumen.filter(d=>d.fav).slice(0,3),"Ketuk bintang untuk menandai favorit.")}`;
+  },
+  dokumen(){
+    return `${judul("Dokumen","Semua dokumen contoh")}<div style="margin-top:14px">${kotakCari()}</div>
+    <div class="chips">${["Semua",...KATEGORI.map(k=>k[0])].map((n,i)=>`<button class="chip ${state.filter===i-1?"on":""}" data-filter="${i-1}">${n}</button>`).join("")}</div>
+    <button class="utama" data-aksi="tambah" style="margin-bottom:12px">Tambah dokumen</button>
+    <div id="hasil">${isiHasil()}</div>`;
+  },
+  detail(id){
+    const d = dokumen.find(x=>x.id===+id);
+    if(!d) return kembali("dokumen")+daftar([],"Dokumen tidak ditemukan.");
+    return `${kembali("dokumen")}<div class="kaca kosong"><span class="ikon" style="margin:auto">${svg(KATEGORI[d.kat][1])}</span>
+      <h2>${aman(d.nama)}</h2>Pratinjau file belum tersedia pada Tahap 1</div>
+    <div class="kaca kartu" style="margin-top:12px"><small>Kategori</small>${KATEGORI[d.kat][0]}<small>Pemilik</small>${KELUARGA[d.pemilik].nama}<small>Tanggal ditambahkan</small>${tanggal(d.tgl)}</div>
+    <button class="utama" data-fav="${d.id}">${d.fav?"Hapus dari favorit":"Jadikan favorit"}</button>
+    <button class="kedua" data-ke="anggota/${d.pemilik}">Lihat profil pemilik</button>`;
+  },
+  keluarga(){
+    return judul("Keluarga","Anggota keluarga contoh")+`<div style="margin-top:14px">${KELUARGA.map((o,i)=>`<button class="kaca kartu baris" data-ke="anggota/${i}">
+      <span class="avatar">${inisial(o.nama)}</span><span class="isi">${o.nama}<small>${o.peran}, ${dokumen.filter(d=>d.pemilik===i).length} dokumen</small></span></button>`).join("")}</div>`;
+  },
+  anggota(i){
+    const o = KELUARGA[+i];
+    if(!o) return kembali("keluarga")+daftar([],"Anggota tidak ditemukan.");
+    const milik = dokumen.filter(d=>d.pemilik===+i);
+    return `${kembali("keluarga")}<div class="kaca kosong"><span class="avatar" style="margin:auto;width:76px;height:76px;font-size:1.6rem">${inisial(o.nama)}</span>
+      <h2>${o.nama}</h2>${o.peran}, ${milik.length} dokumen</div><h2>Dokumen milik ${o.nama}</h2>${daftar(terbaru(milik))}`;
+  },
+  favorit(){
+    return judul("Favorit","Dokumen yang sering Anda perlukan")+`<div style="margin-top:14px">${daftar(dokumen.filter(d=>d.fav),"Belum ada favorit. Ketuk bintang pada dokumen.")}</div>`;
+  },
+  pengaturan(){
+    return `${judul("Pengaturan","Atur tampilan aplikasi")}<div style="margin-top:14px">
+    <button class="kaca kartu baris" data-aksi="animasi"><span class="isi">Animasi<small>Transisi antarhalaman</small></span><b>${state.animasi?"Aktif":"Mati"}</b></button>
+    <button class="kaca kartu baris" data-aksi="reset"><span class="isi">Kembalikan data contoh<small>Menghapus tambahan dan perubahan favorit</small></span></button>
+    <div class="kaca kartu">Keamanan dan penyimpanan<small>Belum tersedia. Aplikasi ini masih pratinjau, jangan gunakan untuk dokumen asli.</small></div>
+    <div class="kaca kartu">Versi aplikasi<small>${APP_VERSION}</small></div></div>`;
+  }
+};
+
+/* ===== 8. NAVIGASI (hash, sehingga tombol Kembali Android berfungsi) ===== */
+const MENU = [["beranda","Beranda","rumah"],["dokumen","Dokumen","dok"],["keluarga","Keluarga","orang"],["favorit","Favorit","bintang"],["pengaturan","Pengaturan","atur"]];
+const rute = () => location.hash.slice(1).split("/");
+function gambar(pindah){
+  let [hal,arg] = rute();
+  if(!HALAMAN[hal]) hal="beranda";
+  const layar = $("layar");
+  layar.innerHTML = HALAMAN[hal](arg);
+  const aktif = hal==="detail"?"dokumen":hal==="anggota"?"keluarga":hal;
+  $("nav").innerHTML = MENU.map(m=>`<button data-ke="${m[0]}" class="${m[0]===aktif?"on":""}">${svg(m[2])}${m[1]}</button>`).join("");
+  if(pindah){layar.classList.remove("masuk"); void layar.offsetWidth; layar.classList.add("masuk"); scrollTo(0,0)}
+}
+function ke(tujuan){ if(location.hash.slice(1)===tujuan) gambar(true); else location.hash=tujuan; }
+addEventListener("hashchange",()=>{ $("modal").hidden=true; gambar(true); });
+
+/* ===== 9. INTERAKSI ===== */
+document.addEventListener("click",e=>{
+  if(e.target.id==="modal") $("modal").hidden=true;
+  const b = e.target.closest("button"); if(!b) return;
+  const {ke:tujuan,fav,kat,filter,aksi} = b.dataset;
+  if(tujuan) ke(tujuan);
+  else if(fav){const d=dokumen.find(x=>x.id===+fav); d.fav=!d.fav; gambar(); toast(d.fav?"Ditambahkan ke favorit":"Dihapus dari favorit")}
+  else if(kat){state.filter=+kat; state.cari=""; ke("dokumen")}
+  else if(filter){
+    const geser=b.parentElement.scrollLeft; state.filter=+filter; gambar();
+    document.querySelector(".chips").scrollLeft=geser;
+  }
+  else if(aksi==="tambah"){$("form").reset(); if(state.filter>=0 && rute()[0]==="dokumen") $("fKat").value=state.filter; $("modal").hidden=false}
+  else if(aksi==="tutup") $("modal").hidden=true;
+  else if(aksi==="animasi"){state.animasi=!state.animasi; document.body.classList.toggle("tanpa-animasi",!state.animasi); gambar()}
+  else if(aksi==="reset"){dokumen=contohAwal(); state.cari=""; state.filter=-1; gambar(); toast("Data contoh dikembalikan")}
+});
+
+document.addEventListener("input",e=>{
+  if(e.target.id!=="cari") return;
+  state.cari = e.target.value;
+  if(rute()[0]==="dokumen") $("hasil").innerHTML = isiHasil();
+});
+// Di Beranda, tekan Enter/Cari untuk melihat hasil
+document.addEventListener("keydown",e=>{
+  if(e.target.id==="cari" && e.key==="Enter"){ e.target.blur(); if(rute()[0]!=="dokumen"){state.filter=-1; ke("dokumen")} }
+});
+
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const nama=$("fNama").value.trim();
+  if(!nama) return toast("Isi nama dokumen dulu");
+  const h=new Date(), dua=n=>String(n).padStart(2,"0");
+  dokumen.push({id:Math.max(0,...dokumen.map(d=>d.id))+1, nama, kat:+$("fKat").value, pemilik:+$("fPemilik").value,
+    tgl:`${h.getFullYear()}-${dua(h.getMonth()+1)}-${dua(h.getDate())}`, fav:false});
+  $("modal").hidden=true; state.cari=""; state.filter=-1; ke("dokumen"); toast("Contoh ditambahkan (sementara)");
+});
+
+const opsi = arr => arr.map((n,i)=>`<option value="${i}">${n}</option>`).join("");
+$("fKat").innerHTML = opsi(KATEGORI.map(k=>k[0]));
+$("fPemilik").innerHTML = opsi(KELUARGA.map(o=>o.nama));
+gambar(true);
+</script>
+</body>
+</html>
